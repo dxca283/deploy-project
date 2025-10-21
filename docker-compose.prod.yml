@@ -1,0 +1,16 @@
+services:
+  backend:
+    env_file:
+      - ./back-end-shoes/.env.production
+    environment:
+      NODE_ENV: production
+    restart: always
+    command: npm start
+
+  frontend:
+    env_file:
+      - ./Nike-front-end/.env.production
+    environment:
+      NODE_ENV: production
+    restart: always
+    command: ["serve", "-s", "dist", "-l", "5173"]
