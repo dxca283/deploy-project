@@ -11,7 +11,7 @@ const ProductDetailPage = () => {
   const { product_id } = useParams();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [selectedSize, setSelectedSize] = useState(null);
+  const [selectedSize, setSelectedSize] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [adding, setAdding] = useState(false);
 
@@ -24,9 +24,8 @@ const ProductDetailPage = () => {
         const data = await getProductById(product_id);
         setProduct(data);
 
-        if (data.product_sizes?.length > 0) {
-          setSelectedSize(data.product_sizes[0].size_id);
-        }
+        const firstAvailableSize = data.product_sizes?.[0];
+        setSelectedSize(firstAvailableSize?.size_id?.toString() || "");
       } catch (err) {
         console.error("Lỗi khi fetch product:", err);
       } finally {
@@ -84,23 +83,26 @@ const ProductDetailPage = () => {
         </p>
 
         {/* Chọn size nếu có */}
-        {product.product_sizes?.length > 0 && (
+        {product.product_sizes?.length > 0 ? (
           <div className="mb-4">
             <label className="block mb-1 font-medium">Chọn size:</label>
             <select
               value={selectedSize}
-              onChange={(e) => setSelectedSize(Number(e.target.value))}
+              onChange={(e) => setSelectedSize(e.target.value)}
               className="border rounded p-2 w-full bg-white text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              {product.product_sizes.map((size) =>
-                size.sizes ? (
-                  <option key={size.id} value={size.size_id}>
-                    {size.sizes.size_label} - {size.stock_quantity} đôi
-                  </option>
-                ) : null
-              )}
+              {product.product_sizes.map((size) => (
+                <option key={size.id} value={size.size_id}>
+                  {size.sizes?.size_label || `Size ${size.size_id}`} -{" "}
+                  {size.stock_quantity ?? 0} đôi
+                </option>
+              ))}
             </select>
           </div>
+        ) : (
+          <p className="mb-4 text-sm text-gray-500">
+            Sản phẩm hiện chưa có size trong kho.
+          </p>
         )}
 
         {/* Chọn số lượng */}
@@ -110,7 +112,9 @@ const ProductDetailPage = () => {
             type="number"
             min="1"
             max={
-              product.product_sizes.find((s) => s.size_id === selectedSize)
+              product.product_sizes.find(
+                (s) => s.size_id.toString() === selectedSize
+              )
                 ?.stock_quantity || 1
             }
             value={quantity}
