@@ -45,7 +45,7 @@ const ProductDetailPage = () => {
       setAdding(true);
       const res = await addItem({
         product_id: product.id,
-        size_id: selectedSize,
+        size_id: Number(selectedSize),
         quantity,
       });
       toast.success(res.message);
