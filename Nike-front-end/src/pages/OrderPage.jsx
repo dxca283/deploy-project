@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { cancelOrder, getOrderById } from "../services/orderApi.js";
+import { getUserProfile } from "../services/userApi.js";
 import { useAuth } from "../hooks/useAuth.js";
 import { createPaypalOrder } from "../services/paymentApi.js";
 import { toast } from "react-toastify";
@@ -19,6 +20,7 @@ const OrderPage = () => {
   const { token, user } = useAuth();
 
   const [order, setOrder] = useState(location.state?.order || null);
+  const [receiver, setReceiver] = useState(user || {});
   const [loading, setLoading] = useState(!location.state?.order);
   const [shippingMethod, setShippingMethod] = useState("fast");
   const [deliveryDate, setDeliveryDate] = useState("");
@@ -32,6 +34,33 @@ const OrderPage = () => {
   const [stateProvince, setStateProvince] = useState("");
   const [postalCode, setPostalCode] = useState("");
   const [countryCode, setCountryCode] = useState("VN");
+
+  // JWT chỉ chứa thông tin định danh; lấy profile để có tên và số điện thoại mới nhất.
+  useEffect(() => {
+    if (!token) return;
+
+    let isMounted = true;
+
+    const fetchUserProfile = async () => {
+      try {
+        const profile = await getUserProfile(token);
+        if (isMounted) {
+          setReceiver(profile);
+        }
+      } catch (error) {
+        console.error("Fetch user profile error:", error);
+        if (isMounted) {
+          setReceiver(user || {});
+        }
+      }
+    };
+
+    fetchUserProfile();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [token, user]);
 
   // Tính ngày giao dự kiến
   useEffect(() => {
@@ -210,10 +239,10 @@ const OrderPage = () => {
       <div className="mb-6 text-gray-400 space-y-3">
         <h2 className="text-white font-semibold mb-2">Thông tin người nhận</h2>
         <p>
-          Tên: <span className="text-white">{user.full_name || "N/A"}</span>
+          Tên: <span className="text-white">{receiver.full_name || "N/A"}</span>
         </p>
         <p>
-          Điện thoại: <span className="text-white">{user.phone || "N/A"}</span>
+          Điện thoại: <span className="text-white">{receiver.phone || "N/A"}</span>
         </p>
       </div>
 
