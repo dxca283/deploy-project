@@ -8,6 +8,7 @@ const CATEGORY_URL = `${API_URL}/api/v1/categories`;
 export const getCategories = async () => {
   const res = await fetch(CATEGORY_URL, {
     method: "GET",
+    cache: "no-store",
   });
   return handleResponse(res);
 };

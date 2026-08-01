@@ -50,24 +50,29 @@ export default function ManageProductsPage() {
     [sizeLabels]
   );
 
+  const loadCategories = useCallback(async () => {
+    const categoryData = await getCategories();
+    setCategories(categoryData);
+    return categoryData;
+  }, []);
+
   const loadData = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const [productData, categoryData, sizes] = await Promise.all([
+      const [productData, , sizes] = await Promise.all([
         getProductsInventory(token),
-        getCategories(),
+        loadCategories(),
         getSizeLabels(),
       ]);
       setProducts(productData.map(normalizeProduct));
-      setCategories(categoryData);
       setSizeLabels(sizes);
     } catch (loadError) {
       setError(loadError.message || "Không thể tải dữ liệu quản lý sản phẩm");
     } finally {
       setLoading(false);
     }
-  }, [token]);
+  }, [loadCategories, token]);
 
   useEffect(() => {
     if (token) loadData();
@@ -213,10 +218,19 @@ export default function ManageProductsPage() {
       return;
     }
     try {
-      await createCategory({ name, description }, token);
+      const createdCategory = await createCategory({ name, description }, token);
+      const category = {
+        id: createdCategory.categoryId,
+        name: createdCategory.name || name,
+        description: createdCategory.description || description,
+      };
+      setCategories((current) => [...current, category]);
       setNewCategoryName("");
       setNewCategoryDescription("");
-      await loadData();
+      setForm((current) => ({
+        ...current,
+        category_id: current.category_id || category.id || null,
+      }));
     } catch (categoryError) {
       setError(categoryError.message || "Không thể tạo danh mục");
     }
@@ -226,7 +240,7 @@ export default function ManageProductsPage() {
     if (!window.confirm("Xác nhận xoá danh mục này?")) return;
     try {
       await deleteCategory(id, token);
-      await loadData();
+      await loadCategories();
     } catch (categoryError) {
       setError(categoryError.message || "Không thể xoá danh mục");
     }
