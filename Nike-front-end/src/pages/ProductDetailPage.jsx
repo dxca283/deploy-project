@@ -101,7 +101,7 @@ const ProductDetailPage = () => {
           </div>
         ) : (
           <p className="mb-4 text-sm text-gray-500">
-            Sản phẩm hiện chưa có size trong kho.
+            Sản phẩm hiện đã hết.
           </p>
         )}
 
