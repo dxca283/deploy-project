@@ -70,3 +70,75 @@ export const getSizeLabels = async () => {
   const res = await fetch(`${PRODUCT_URL}/sizes/sizes-label`);
   return handleResponse(res);
 };
+
+const authHeaders = (token) => (token ? { Authorization: `Bearer ${token}` } : {});
+
+export const getProductsInventory = async (token) => {
+  const res = await fetch(`${PRODUCT_URL}/inventory`, {
+    headers: authHeaders(token),
+  });
+  return handleResponse(res);
+};
+
+export const createProduct = async (payload, token) => {
+  const res = await fetch(`${PRODUCT_URL}/inventory`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders(token) },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse(res);
+};
+
+export const updateProduct = async (id, payload, token) => {
+  const res = await fetch(`${PRODUCT_URL}/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...authHeaders(token) },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse(res);
+};
+
+export const deleteProduct = async (id, token) => {
+  const res = await fetch(`${PRODUCT_URL}/${id}`, {
+    method: "DELETE",
+    headers: authHeaders(token),
+  });
+  return handleResponse(res);
+};
+
+export const uploadProductImages = async (productId, files, token) => {
+  const formData = new FormData();
+  files.forEach((file) => formData.append("images", file));
+  const res = await fetch(`${PRODUCT_URL}/${productId}/images`, {
+    method: "POST",
+    headers: authHeaders(token),
+    body: formData,
+  });
+  return handleResponse(res);
+};
+
+export const addProductSize = async (productId, sizeId, stockQuantity, token) => {
+  const res = await fetch(`${PRODUCT_URL}/${productId}/sizes/${sizeId}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders(token) },
+    body: JSON.stringify({ stock_quantity: Number(stockQuantity) }),
+  });
+  return handleResponse(res);
+};
+
+export const updateProductSize = async (productId, sizeId, stockQuantity, token) => {
+  const res = await fetch(`${PRODUCT_URL}/${productId}/sizes/${sizeId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...authHeaders(token) },
+    body: JSON.stringify({ stock_quantity: Number(stockQuantity) }),
+  });
+  return handleResponse(res);
+};
+
+export const deleteProductSize = async (sizeId, token) => {
+  const res = await fetch(`${PRODUCT_URL}/sizes/${sizeId}`, {
+    method: "DELETE",
+    headers: authHeaders(token),
+  });
+  return handleResponse(res);
+};

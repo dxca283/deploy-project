@@ -19,3 +19,23 @@ export const getCategoryById = async (cat_id) => {
   });
   return handleResponse(res);
 };
+
+const authHeaders = (token) => (token ? { Authorization: `Bearer ${token}` } : {});
+
+export const createCategory = async (payload, token) => {
+  const res = await fetch(`${CATEGORY_URL}/add`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders(token) },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse(res);
+};
+
+export const deleteCategory = async (id, token) => {
+  const res = await fetch(`${CATEGORY_URL}/remove/${id}`, {
+    method: "DELETE",
+    headers: authHeaders(token),
+  });
+  if (!res.ok) return handleResponse(res);
+  return null;
+};
