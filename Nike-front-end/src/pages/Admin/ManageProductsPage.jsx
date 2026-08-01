@@ -1,15 +1,6 @@
 import  { useState, useEffect } from "react";
 
-// ManageProductsPage.jsx
-// - Single-file React component that mocks `products` based on the provided Prisma schema.
-// - Uses TailwindCSS utility classes for quick styling.
-// - Features included (mock, frontend-only):
-//   • List products with images, category, price, created_at
-//   • Add / Edit / Delete product (modal form)
-//   • Manage categories (add / delete)
-//   • Manage stock per size (product_sizes)
-//   • Upload product images (client-side preview only)
-// Note: This file is frontend-only and uses mock state. Replace mock operations with API calls to your backend when ready.
+
 
 export default function ManageProductsPage() {
   // mock categories (from categories model)
@@ -67,13 +58,12 @@ export default function ManageProductsPage() {
       name: "",
       description: "",
       price: "",
-      product_images: [], // { id, image_url }
-      product_sizes: [], // { id, size_id, size_label, stock_quantity }
+      product_images: [], 
+      product_sizes: [], 
     };
   }
 
   useEffect(() => {
-    // whenever categories change, ensure form has a valid category_id
     setForm((f) => ({ ...f, category_id: f.category_id ?? (categories[0]?.id ?? null) }));
   }, [categories]);
 

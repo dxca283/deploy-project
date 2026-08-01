@@ -24,6 +24,7 @@ import AdminPage from "../pages/Admin/AdminPage";
 import AdminLayout from "../layouts/AdminLayout";
 import ManageUserPage from "../pages/Admin/ManageUserPage";
 import ManageProductsPage from "../pages/Admin/ManageProductsPage";
+import PublicRoute from "./PublicRoute.jsx";
 
 export const routes = [
   {
@@ -58,8 +59,22 @@ export const routes = [
           </ProtectedRoute>
         ),
       },
-      { path: "sign-in", element: <LoginPage /> },
-      { path: "sign-up", element: <RegisterPage /> },
+      {
+        path: "sign-in",
+        element: (
+          <PublicRoute>
+            <LoginPage />
+          </PublicRoute>
+        ),
+      },
+      {
+        path: "sign-up",
+        element: (
+          <PublicRoute>
+            <RegisterPage />
+          </PublicRoute>
+        ),
+      },
       {
         path: "verify-notice",
         element: <VerifyNoticePage />,
@@ -122,8 +137,8 @@ export const routes = [
     children: [
       // thêm route admin khác...
       { index: true, element: <AdminPage /> },
-      {path: "users", element: <ManageUserPage />},
-      {path: "products", element: <ManageProductsPage />}
+      { path: "users", element: <ManageUserPage /> },
+      { path: "products", element: <ManageProductsPage /> },
     ],
   },
 ];

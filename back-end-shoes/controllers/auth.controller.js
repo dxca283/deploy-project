@@ -174,12 +174,11 @@ export const signIn = async (req, res) => {
     if (!user) {
       return res.status(401).json({ message: "Invalid username or password" });
     }
-     if (!user.is_verified) {
+    if (!user.is_verified) {
       return res.status(403).json({
         message: "Vui lòng xác thực email trước khi đăng nhập",
       });
     }
-    
 
     //Check nếu tài khoản đang bị khóa
     if (user.lock_until && new Date() < user.lock_until) {
@@ -229,7 +228,7 @@ export const signIn = async (req, res) => {
       JWT_SECRET,
       {
         expiresIn: JWT_EXPIRES_IN || "1d",
-      }
+      },
     );
 
     res.status(200).json({

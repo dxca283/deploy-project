@@ -21,7 +21,7 @@ export default function UserMenu({ user, logout }) {
 
       {/* Menu User */}
       <ul className="absolute top-full right-0 bg-gray-800 text-gray-200 rounded-md shadow-lg w-48 opacity-0 invisible group-hover:visible group-hover:opacity-100 transition-opacity duration-200 z-50">
-        {user.role === "admin" && (
+        {user.role.toLowerCase() === "admin" && (
           <li>
             <Link
               to="admin"

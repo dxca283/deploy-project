@@ -6,11 +6,8 @@ services:
     image: mysql:8.0
     container_name: mysql-db
     restart: always
-    environment:
-      MYSQL_ROOT_PASSWORD: 123456
-      MYSQL_DATABASE: db_project_trainer
-      MYSQL_USER: goat_mem
-      MYSQL_PASSWORD: 123456
+    env_file:
+      - ./back-end-shoes/.env
     ports:
       - "3306:3306"
     volumes:
@@ -20,8 +17,13 @@ services:
   backend:
     build:
       context: ./back-end-shoes
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.dev
     container_name: backend-shoes
+    env_file:
+    - ./back-end-shoes/.env
+    volumes:
+      - ./back-end-shoes:/app
+      - /app/node_modules
     depends_on:
       - db
     ports:
@@ -31,8 +33,11 @@ services:
   frontend:
     build:
       context: ./Nike-front-end
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.dev
     container_name: frontend-shoes
+    volumes:
+      - ./Nike-front-end:/app
+      - /app/node_modules
     depends_on:
       - backend
     ports:

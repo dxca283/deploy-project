@@ -4,7 +4,8 @@ import AuthContext from "../context/AuthContext";
 
 const ProtectedRoute = ({ children, roles }) => {
   const { user, token, loading } = useContext(AuthContext);
-
+  console.log("ProtectedRoute user:", user);
+  console.log("Required roles:", roles);
   if (loading) return null;
   if (!user || !token) {
     return <Navigate to="/sign-in" replace />;
