@@ -1,35 +1,12 @@
-import React, { useEffect, useState } from "react";
-import { useAuth } from "../hooks/useAuth.js";
-import { getFavoriteProducts } from "../services/userApi.js";
+import React from "react";
+import { useFavorite } from "../hooks/useFavorite.js";
 import ProductCard from "../components/ProductCard.jsx";
 import Spinner from "../components/Spinner.jsx";
-import { toast } from "react-toastify";
 
 const FavoriteProductsPage = () => {
-  const { token } = useAuth();
-  const [favorites, setFavorites] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { favorites, favoritesLoading } = useFavorite();
 
-  useEffect(() => {
-    if (!token) return;
-
-    const fetchFavorites = async () => {
-      setLoading(true);
-      try {
-        const data = await getFavoriteProducts(token);
-        setFavorites(data);
-      } catch (err) {
-        console.error(err);
-        toast.error("Không tải được danh sách yêu thích");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchFavorites();
-  }, [token]);
-
-  if (loading) {
+  if (favoritesLoading) {
     return (
       <div className="flex justify-center items-center h-64">
         <Spinner />
@@ -46,15 +23,10 @@ const FavoriteProductsPage = () => {
         <p className="text-3xl text-gradient">Chưa có sản phẩm yêu thích nào.</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {favorites.map((f) => (
+          {favorites.map((favorite) => (
             <ProductCard
-              key={f.product_id}
-              product={f.products}
-              onRemove={() =>
-                setFavorites((prev) =>
-                  prev.filter((p) => p.product_id !== f.product_id)
-                )
-              }
+              key={favorite.product_id}
+              product={favorite.products}
             />
           ))}
         </div>

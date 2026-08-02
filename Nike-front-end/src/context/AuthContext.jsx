@@ -1,4 +1,4 @@
-import { createContext, useState, useEffect, useRef } from "react";
+import { createContext, useState, useEffect, useRef, useCallback } from "react";
 import { jwtDecode } from "jwt-decode";
 
 const AuthContext = createContext();
@@ -7,10 +7,9 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
-  const logoutTimer = useRef(null); // để lưu setTimeout
+  const logoutTimer = useRef(null);
 
-  // logout
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.removeItem("token");
     setUser(null);
     setToken(null);
@@ -19,50 +18,45 @@ export const AuthProvider = ({ children }) => {
       clearTimeout(logoutTimer.current);
       logoutTimer.current = null;
     }
-  };
+  }, []);
 
-  // login
-  const login = ({ token }) => {
-    localStorage.setItem("token", token);
-    setToken(token);
+  const login = useCallback(({ token: authToken }) => {
+    localStorage.setItem("token", authToken);
+    setToken(authToken);
 
     try {
-      const decoded = jwtDecode(token);
-      console.log("JWT decoded:", decoded);
+      const decoded = jwtDecode(authToken);
       setUser(decoded);
+
       if (decoded.exp) {
         const timeout = decoded.exp * 1000 - Date.now();
 
         if (timeout > 0) {
-          // đặt timer tự động logout
           logoutTimer.current = setTimeout(() => {
             logout();
           }, timeout);
         } else {
-          // token đã hết hạn → logout ngay
           logout();
         }
       }
     } catch {
       logout();
     }
-  };
+  }, [logout]);
 
-  // load user + token khi mount app
   useEffect(() => {
     const savedToken = localStorage.getItem("token");
 
     if (savedToken) {
       try {
         const decoded = jwtDecode(savedToken);
-        const now = Date.now() / 1000; // giây
+        const now = Date.now() / 1000;
         if (decoded.exp && decoded.exp < now) {
-          logout(); // token hết hạn
+          logout();
         } else {
           setUser(decoded);
           setToken(savedToken);
 
-          // đặt timer logout còn lại
           const timeout = decoded.exp * 1000 - Date.now();
           logoutTimer.current = setTimeout(() => {
             logout();
@@ -72,11 +66,20 @@ export const AuthProvider = ({ children }) => {
         logout();
       }
     }
+
     setLoading(false);
-  }, []);
+  }, [logout]);
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout, loading }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        login,
+        logout,
+        loading,
+      }}
+    >
       {!loading && children}
     </AuthContext.Provider>
   );

@@ -1,38 +1,21 @@
 import { Link } from "react-router-dom";
-import { useAuth } from "../hooks/useAuth.js";
-import { useEffect, useState } from "react";
-import {
-  getFavoriteProducts,
-  removeFavoriteProduct,
-  addFavoriteProduct,
-} from "../services/userApi";
+import { useFavorite } from "../hooks/useFavorite.js";
+import { useState } from "react";
 import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { toast } from "react-toastify";
+import { useAuth } from "../hooks/useAuth.js";
 
 const ProductCard = ({ product, onRemove }) => {
   const { token } = useAuth();
-  const [isLiked, setIsLiked] = useState(false);
-  const [isRemoving, setIsRemoving] = useState(false); // 👈 thêm state
+  const { favorites, addFavorite, removeFavorite } = useFavorite();
+  const [isRemoving, setIsRemoving] = useState(false);
 
   const imageUrl =
     product.thumbnail ||
     product.product_images?.[0]?.image_url ||
     "/placeholder.png";
   const price = product.price ?? 0;
-
-  useEffect(() => {
-    if (!token) return;
-    const checkFavorite = async () => {
-      try {
-        const favorites = await getFavoriteProducts(token);
-        const found = favorites.some((f) => f.product_id === product.id);
-        setIsLiked(found);
-      } catch (err) {
-        console.error(err);
-      }
-    };
-    checkFavorite();
-  }, [product.id, token]);
+  const isLiked = favorites.some((item) => item.product_id === product.id);
 
   const handleToggleFavorite = async (e) => {
     e.preventDefault();
@@ -40,19 +23,18 @@ const ProductCard = ({ product, onRemove }) => {
       toast.error("Vui lòng đăng nhập để thêm sản phẩm yêu thích");
       return;
     }
+
     try {
       if (isLiked) {
-        await removeFavoriteProduct(token, product.id);
-        setIsLiked(false);
+        await removeFavorite(product.id);
         if (onRemove) {
-          setIsRemoving(true); // 👈 bật fade-out
+          setIsRemoving(true);
           setTimeout(() => {
-            onRemove(); // xoá khỏi list cha sau 300ms
+            onRemove();
           }, 300);
         }
       } else {
-        await addFavoriteProduct(token, product.id);
-        setIsLiked(true);
+        await addFavorite(product.id, product);
       }
     } catch (err) {
       console.error(err);
