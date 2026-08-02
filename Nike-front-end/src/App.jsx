@@ -1,14 +1,12 @@
-import {
-  createBrowserRouter,
-  RouterProvider,
-} from "react-router-dom";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
 
 import { routes } from "./routes";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
+const router = createBrowserRouter(routes);
+
 function App() {
-  const router = createBrowserRouter(routes);
   return (
     <>
       <RouterProvider router={router} />

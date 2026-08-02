@@ -4,7 +4,7 @@ import {
   addFavoriteProduct,
   getFavoriteProducts,
   removeFavoriteProduct,
-} from "../services/userApi";
+} from "../services/userApi.js";
 
 const FavoriteContext = createContext();
 
@@ -31,8 +31,8 @@ export const FavoriteProvider = ({ children }) => {
   const favoritesRequestRef = useRef(null);
 
   const clearFavoritesState = useCallback(() => {
-    setFavorites([]);
-    setFavoritesLoading(false);
+    setFavorites((prev) => (prev.length === 0 ? prev : []));
+    setFavoritesLoading((prev) => (prev === false ? prev : false));
     lastLoadedTokenRef.current = null;
     favoritesRequestRef.current = null;
   }, []);
@@ -45,8 +45,7 @@ export const FavoriteProvider = ({ children }) => {
       }
 
       if (favoritesRequestRef.current) {
-        await favoritesRequestRef.current;
-        return favorites;
+        return await favoritesRequestRef.current;
       }
 
       setFavoritesLoading(true);
@@ -69,21 +68,27 @@ export const FavoriteProvider = ({ children }) => {
         setFavoritesLoading(false);
       }
     },
-    [clearFavoritesState, favorites, token]
+    [clearFavoritesState, favorites, token],
   );
 
   const addFavorite = useCallback(
     async (productId, productData = null) => {
       if (!token) return null;
 
-      const existingFavorite = favorites.some((item) => item.product_id === productId);
+      const existingFavorite = favorites.some(
+        (item) => item.product_id === productId,
+      );
       if (existingFavorite) {
         return null;
       }
 
       try {
         const serverFavorite = await addFavoriteProduct(token, productId);
-        const favoriteItem = buildFavoriteItem(productId, productData, serverFavorite);
+        const favoriteItem = buildFavoriteItem(
+          productId,
+          productData,
+          serverFavorite,
+        );
 
         setFavorites((prev) => {
           if (prev.some((item) => item.product_id === productId)) {
@@ -98,7 +103,7 @@ export const FavoriteProvider = ({ children }) => {
         throw error;
       }
     },
-    [favorites, token]
+    [favorites, token],
   );
 
   const removeFavorite = useCallback(
@@ -107,14 +112,16 @@ export const FavoriteProvider = ({ children }) => {
 
       try {
         await removeFavoriteProduct(token, productId);
-        setFavorites((prev) => prev.filter((item) => item.product_id !== productId));
+        setFavorites((prev) =>
+          prev.filter((item) => item.product_id !== productId),
+        );
         return productId;
       } catch (error) {
         console.error(error);
         throw error;
       }
     },
-    [token]
+    [token],
   );
 
   useEffect(() => {
@@ -127,7 +134,6 @@ export const FavoriteProvider = ({ children }) => {
       return;
     }
 
-    lastLoadedTokenRef.current = token;
     refreshFavorites(token);
   }, [clearFavoritesState, refreshFavorites, token]);
 

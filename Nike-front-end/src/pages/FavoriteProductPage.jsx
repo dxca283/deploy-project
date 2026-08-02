@@ -20,7 +20,9 @@ const FavoriteProductsPage = () => {
         Sản phẩm yêu thích
       </h2>
       {favorites.length === 0 ? (
-        <p className="text-3xl text-gradient">Chưa có sản phẩm yêu thích nào.</p>
+        <p className="text-3xl text-gradient">
+          Chưa có sản phẩm yêu thích nào.
+        </p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {favorites.map((favorite) => (
